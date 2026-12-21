@@ -5,6 +5,7 @@ const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const businessRoutes = require("./routes/businessRoutes");
 const teamRoutes = require("./routes/teamRoutes");
+const productRoutes = require("./routes/productRoutes");
 
 
 const app = express();
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/businesses", businessRoutes);
 app.use("/api/v1/team", teamRoutes);
+app.use("/api/v1/products", productRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({
