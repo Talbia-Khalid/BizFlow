@@ -1,6 +1,12 @@
 
 const Product = require("../models/Product");
 const Business = require("../models/Business");
+const {
+    uploadImage,
+    deleteImage,
+    getProductImageUrls
+} = require("../services/imageService");
+
 
 // ADD PRODUCT
 const addProduct = async (req, res) => {
@@ -141,12 +147,20 @@ const getProducts = async (req, res) => {
 
         const products = await Product.find(filter)
             .sort({ createdAt: -1 });
+          const productsWithImages = products.map((product) => {
+    const productData = product.toObject();
 
-        return res.status(200).json({
-            success: true,
-            count: products.length,
-            products
-        });
+    return {
+        ...productData,
+        imageUrls: getProductImageUrls(product.image?.publicId)
+    };
+});
+
+return res.status(200).json({
+    success: true,
+    count: productsWithImages.length,
+    products: productsWithImages
+});
 
     } catch (error) {
         return res.status(500).json({
@@ -332,9 +346,100 @@ const deleteProduct = async (req, res) => {
     }
 };
 
+const uploadProductImage = async (req, res) => {
+    let uploadedImage = null;
+
+    try {
+        const { businessId, productId } = req.params;
+
+        // Check that an image was provided
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a product image."
+            });
+        }
+
+        // Verify business ownership
+        const business = await Business.findOne({
+            _id: businessId,
+            owner: req.user._id,
+            isActive: true
+        });
+
+        if (!business) {
+            return res.status(404).json({
+                success: false,
+                message: "Business not found or you do not have access."
+            });
+        }
+
+        // Find product belonging to this business
+        const product = await Product.findOne({
+            _id: productId,
+            business: business._id,
+            isDeleted: false,
+            isActive: true
+        });
+
+        if (!product) {
+            return res.status(404).json({
+                success: false,
+                message: "Product not found."
+            });
+        }
+
+        // Upload new image to Cloudinary
+        uploadedImage = await uploadImage(req.file.buffer);
+
+        // Remember previous image
+        const previousPublicId = product.image?.publicId;
+
+        // Save new image information
+        product.image = {
+            url: uploadedImage.url,
+            publicId: uploadedImage.publicId
+        };
+
+        await product.save();
+
+        // Delete previous image only after successful save
+        if (previousPublicId) {
+            try {
+                await deleteImage(previousPublicId);
+            } catch (deleteError) {
+                console.error("Previous image deletion failed:", deleteError.message);
+            }
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Product image uploaded successfully.",
+            image: product.image,
+            product
+        });
+
+    } catch (error) {
+        // Clean up newly uploaded image if database update failed
+        if (uploadedImage?.publicId) {
+            try {
+                await deleteImage(uploadedImage.publicId);
+            } catch (deleteError) {
+                console.error("Image cleanup failed:", deleteError.message);
+            }
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to upload product image.",
+            error: error.message
+        });
+    }
+};
 module.exports = {
     addProduct,
     getProducts,
     updateProduct,
-    deleteProduct
+    deleteProduct,
+    uploadProductImage
 };

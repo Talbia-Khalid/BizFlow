@@ -6,9 +6,11 @@ const {
     addProduct,
     getProducts,
     updateProduct,
-    deleteProduct
+    deleteProduct,
+    uploadProductImage
 } = require("../controllers/productController");
 
+const upload = require("../middleware/uploadMiddleware");
 const protect = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
 
@@ -26,5 +28,12 @@ router.put("/:businessId/:productId", updateProduct);
 
 // Permanently delete product
 router.delete("/:businessId/:productId", deleteProduct);
+
+// Upload or replace product image
+router.post(
+    "/:businessId/:productId/image",
+    upload.single("image"),
+    uploadProductImage
+);
 
 module.exports = router;

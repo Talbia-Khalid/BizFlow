@@ -1,4 +1,6 @@
+
 const mongoose = require("mongoose");
+
 const productSchema = new mongoose.Schema(
     {
         business: {
@@ -30,6 +32,18 @@ const productSchema = new mongoose.Schema(
             type: String,
             trim: true,
             default: ""
+        },
+
+        // Product Image
+        image: {
+            url: {
+                type: String,
+                default: ""
+            },
+            publicId: {
+                type: String,
+                default: ""
+            }
         },
 
         price: {
@@ -73,10 +87,11 @@ const productSchema = new mongoose.Schema(
             default: false
         }
     },
+
     { timestamps: true }
 );
 
-// SKU must be unique within each business, not across all BizFlow.
+// SKU must be unique within each business.
 productSchema.index(
     { business: 1, sku: 1 },
     { unique: true }
