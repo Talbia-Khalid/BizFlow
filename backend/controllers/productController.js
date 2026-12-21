@@ -296,6 +296,7 @@ const updateProduct = async (req, res) => {
 };
 
 
+
 const deleteProduct = async (req, res) => {
     try {
         const { businessId, productId } = req.params;
@@ -314,8 +315,8 @@ const deleteProduct = async (req, res) => {
             });
         }
 
-        // Permanently delete the product
-        const product = await Product.findOneAndDelete({
+        // Find product before deleting it
+        const product = await Product.findOne({
             _id: productId,
             business: business._id
         });
@@ -327,9 +328,27 @@ const deleteProduct = async (req, res) => {
             });
         }
 
+        // Permanently delete product from MongoDB
+        await Product.deleteOne({
+            _id: product._id,
+            business: business._id
+        });
+
+        // Delete associated Cloudinary image
+        if (product.image?.publicId) {
+            try {
+                await deleteImage(product.image.publicId);
+            } catch (imageError) {
+                console.error(
+                    "Cloudinary image deletion failed:",
+                    imageError.message
+                );
+            }
+        }
+
         return res.status(200).json({
             success: true,
-            message: "Product permanently deleted successfully.",
+            message: "Product and associated image deletion processed successfully.",
             product: {
                 id: product._id,
                 name: product.name,
@@ -345,6 +364,7 @@ const deleteProduct = async (req, res) => {
         });
     }
 };
+
 
 const uploadProductImage = async (req, res) => {
     let uploadedImage = null;
