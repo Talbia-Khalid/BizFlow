@@ -45,6 +45,11 @@ const createBusiness = async (req, res) => {
             address,
             owner: req.user._id
         });
+            // Assign business owner role to the user
+       if (req.user.role === "customer") {
+       req.user.role = "business_owner";
+       await req.user.save();
+     }
 
         return res.status(201).json({
             success: true,

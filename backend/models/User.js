@@ -33,6 +33,31 @@ const userSchema = new mongoose.Schema(
             ],
             default: "customer"
         },
+        business: {
+         type: mongoose.Schema.Types.ObjectId,
+        ref: "Business",
+        default: null
+       },
+
+phone: {
+    type: String,
+    trim: true,
+    default: ""
+},
+jobTitle: {
+    type: String,
+    trim: true,
+    default: ""
+},
+joiningDate: {
+    type: Date,
+    default: null
+},
+salary: {
+    type: Number,
+    min: 0,
+    default: null
+},
 
         isActive: {
             type: Boolean,
