@@ -1,4 +1,6 @@
+
 const mongoose = require("mongoose");
+
 const userSchema = new mongoose.Schema(
     {
         name: {
@@ -33,39 +35,55 @@ const userSchema = new mongoose.Schema(
             ],
             default: "customer"
         },
-        business: {
-         type: mongoose.Schema.Types.ObjectId,
-        ref: "Business",
-        default: null
-       },
 
-phone: {
-    type: String,
-    trim: true,
-    default: ""
-},
-jobTitle: {
-    type: String,
-    trim: true,
-    default: ""
-},
-joiningDate: {
-    type: Date,
-    default: null
-},
-salary: {
-    type: Number,
-    min: 0,
-    default: null
-},
+        business: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Business",
+            default: null
+        },
+
+        phone: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        jobTitle: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        joiningDate: {
+            type: Date,
+            default: null
+        },
+
+        salary: {
+            type: Number,
+            min: 0,
+            default: null
+        },
 
         isActive: {
             type: Boolean,
             default: true
+        },
+
+        // Soft Delete Fields
+        isDeleted: {
+            type: Boolean,
+            default: false
+        },
+
+        deletedAt: {
+            type: Date,
+            default: null
         }
     },
     {
         timestamps: true
     }
 );
+
 module.exports = mongoose.model("User", userSchema);
