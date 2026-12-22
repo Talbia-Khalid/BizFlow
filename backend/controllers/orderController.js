@@ -7,11 +7,13 @@ const Product = require("../models/Product");
 const Business = require("../models/Business");
 const User = require("../models/User");
 const sendEmail = require("../services/emailService");
+const { createInvoiceFromOrder } = require("../services/invoiceService");
 
 // PLACE ORDER
 const placeOrder = async (req, res) => {
     let reducedItems = [];
     let createdOrder = null;
+    let business = null;
 
     try {
         // 1. Only customers can place orders
@@ -68,7 +70,7 @@ const placeOrder = async (req, res) => {
         }
 
         // 4. Verify business
-        const business = await Business.findOne({
+        business = await Business.findOne({
             _id: businessId,
             isActive: true
         });
@@ -156,7 +158,8 @@ const placeOrder = async (req, res) => {
 
         // 8. Calculate order amount
         const deliveryFee = 0;
-        const totalAmount = subtotal + deliveryFee;
+        subtotal = Number(subtotal.toFixed(2));
+        const totalAmount = Number((subtotal + deliveryFee).toFixed(2));
 
         // 9. Generate order number
         const orderNumber = `BF-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
@@ -189,11 +192,10 @@ const placeOrder = async (req, res) => {
                 );
             }
 
-            // Track only successfully reduced products
             reducedItems.push(item);
         }
 
-        // 12. Create order using trusted customer information
+        // 12. Create order
         createdOrder = await Order.create({
             orderNumber,
             business: business._id,
@@ -210,84 +212,10 @@ const placeOrder = async (req, res) => {
             cancellationDeadline
         });
 
-        // 13. Send customer confirmation email
-        // Email failure must not undo a successfully placed order.
-        let customerEmailSent = false;
-        let businessEmailSent = false;
-
-        try {
-            await sendEmail({
-                to: customer.email,
-                subject: `Order Confirmed - ${orderNumber}`,
-                html: `
-                    <h2>Thank you for your order!</h2>
-                    <p>Hello ${customer.name},</p>
-                    <p>Your order has been successfully placed.</p>
-                    <p><strong>Order Number:</strong> ${orderNumber}</p>
-                    <p><strong>Business:</strong> ${business.name}</p>
-                    <p><strong>Total Amount:</strong> ${totalAmount}</p>
-                    <p><strong>Payment Method:</strong> ${selectedPaymentMethod}</p>
-                    <p>You can cancel this order within 42 hours of placement,
-                    provided it has not been shipped or delivered.</p>
-                    <p>Thank you for choosing BizFlow!</p>
-                `
-            });
-
-            customerEmailSent = true;
-        } catch (emailError) {
-            console.error("Customer order email failed:", emailError.message);
-        }
-
-        // 14. Notify only the business receiving this order
-        try {
-            let businessEmail = business.email;
-
-            if (!businessEmail && business.owner) {
-                const owner = await User.findById(business.owner)
-                    .select("email");
-
-                businessEmail = owner?.email;
-            }
-
-            if (businessEmail) {
-                await sendEmail({
-                    to: businessEmail,
-                    subject: `New Order Received - ${orderNumber}`,
-                    html: `
-                        <h2>You received a new order!</h2>
-                        <p><strong>Order Number:</strong> ${orderNumber}</p>
-                        <p><strong>Customer:</strong> ${customer.name}</p>
-                        <p><strong>Customer Email:</strong> ${customer.email}</p>
-                        <p><strong>Customer Phone:</strong> ${customer.phone || "Not provided"}</p>
-                        <p><strong>Delivery Address:</strong> ${deliveryAddress}</p>
-                        <p><strong>Total Amount:</strong> ${totalAmount}</p>
-                        <p>Please log in to BizFlow to manage this order.</p>
-                    `
-                });
-
-                businessEmailSent = true;
-            } else {
-                console.error("No notification email configured for this business.");
-            }
-        } catch (emailError) {
-            console.error("Business order email failed:", emailError.message);
-        }
-
-        // 15. Successful response
-        return res.status(201).json({
-            success: true,
-            message: "Order placed successfully.",
-            notifications: {
-                customerEmailSent,
-                businessEmailSent
-            },
-            order: createdOrder
-        });
-
     } catch (error) {
         console.error("Place order error:", error);
 
-        // 16. Roll back stock if order creation or stock reduction fails
+        // Roll back stock only if order creation failed
         for (const item of reducedItems) {
             try {
                 await Product.updateOne(
@@ -307,18 +235,6 @@ const placeOrder = async (req, res) => {
             }
         }
 
-        // Remove partially created order if necessary
-        if (createdOrder) {
-            try {
-                await Order.deleteOne({ _id: createdOrder._id });
-            } catch (deleteError) {
-                console.error(
-                    "Order cleanup failed:",
-                    deleteError.message
-                );
-            }
-        }
-
         if (error.message.startsWith("STOCK_CHANGED:")) {
             return res.status(409).json({
                 success: false,
@@ -331,11 +247,112 @@ const placeOrder = async (req, res) => {
             message: "Failed to place order."
         });
     }
+
+    // Order is successfully saved.
+    // Invoice or email failures must not delete the order or restore stock.
+
+    // 13. Automatically generate invoice
+    let generatedInvoice = null;
+    let invoiceGenerated = false;
+
+    try {
+        generatedInvoice = await createInvoiceFromOrder(createdOrder);
+        invoiceGenerated = true;
+    } catch (invoiceError) {
+        console.error(
+            "Automatic invoice generation failed:",
+            invoiceError.message
+        );
+    }
+
+    // 14. Send customer confirmation email
+    let customerEmailSent = false;
+    let businessEmailSent = false;
+
+    try {
+        await sendEmail({
+            to: createdOrder.customerEmail,
+            subject: `Order Confirmed - ${createdOrder.orderNumber}`,
+            html: `
+                <h2>Thank you for your order!</h2>
+                <p>Hello ${createdOrder.customerName},</p>
+                <p>Your order has been successfully placed.</p>
+                <p><strong>Order Number:</strong> ${createdOrder.orderNumber}</p>
+                <p><strong>Business:</strong> ${business.name}</p>
+                <p><strong>Total Amount:</strong> Rs. ${createdOrder.totalAmount}</p>
+                <p><strong>Payment Method:</strong> ${createdOrder.paymentMethod}</p>
+                <p>You can cancel this order within 42 hours of placement,
+                provided it has not been shipped or delivered.</p>
+                <p>Thank you for choosing BizFlow!</p>
+            `
+        });
+
+        customerEmailSent = true;
+
+    } catch (emailError) {
+        console.error("Customer order email failed:", emailError.message);
+    }
+
+    // 15. Notify the business receiving this order
+    try {
+        let businessEmail = business.email;
+
+        if (!businessEmail && business.owner) {
+            const owner = await User.findById(business.owner)
+                .select("email");
+
+            businessEmail = owner?.email;
+        }
+
+        if (businessEmail) {
+            await sendEmail({
+                to: businessEmail,
+                subject: `New Order Received - ${createdOrder.orderNumber}`,
+                html: `
+                    <h2>You received a new order!</h2>
+                    <p><strong>Order Number:</strong> ${createdOrder.orderNumber}</p>
+                    <p><strong>Customer:</strong> ${createdOrder.customerName}</p>
+                    <p><strong>Customer Email:</strong> ${createdOrder.customerEmail}</p>
+                    <p><strong>Customer Phone:</strong> ${createdOrder.customerPhone || "Not provided"}</p>
+                    <p><strong>Delivery Address:</strong> ${createdOrder.deliveryAddress}</p>
+                    <p><strong>Total Amount:</strong> Rs. ${createdOrder.totalAmount}</p>
+                    <p>Please log in to BizFlow to manage this order.</p>
+                `
+            });
+
+            businessEmailSent = true;
+        } else {
+            console.error(
+                "No notification email configured for this business."
+            );
+        }
+
+    } catch (emailError) {
+        console.error("Business order email failed:", emailError.message);
+    }
+
+    // 16. Successful response
+    return res.status(201).json({
+        success: true,
+        message: "Order placed successfully.",
+
+        invoice: {
+            generated: invoiceGenerated,
+            invoiceId: generatedInvoice?._id || null,
+            invoiceNumber: generatedInvoice?.invoiceNumber || null
+        },
+
+        notifications: {
+            customerEmailSent,
+            businessEmailSent
+        },
+
+        order: createdOrder
+    });
 };
 
 
 // CANCEL ORDER
-
 const cancelOrder = async (req, res) => {
     let order = null;
     let previousStatus = null;
@@ -463,7 +480,7 @@ const cancelOrder = async (req, res) => {
                     <p>Hello ${order.customerName},</p>
                     <p>Your order has been successfully cancelled.</p>
                     <p><strong>Order Number:</strong> ${order.orderNumber}</p>
-                    <p><strong>Total Amount:</strong> ${order.totalAmount}</p>
+                    <p><strong>Total Amount:</strong> Rs. ${order.totalAmount}</p>
                     <p><strong>Reason:</strong> ${
                         typeof cancellationReason === "string"
                             ? cancellationReason.trim() || "Not provided"
@@ -492,7 +509,7 @@ const cancelOrder = async (req, res) => {
     } catch (error) {
         console.error("Cancel order error:", error);
 
-        // 8. Reverse stock already restored
+        // Reverse stock already restored
         for (const item of restoredItems) {
             try {
                 await Product.updateOne(
@@ -513,7 +530,7 @@ const cancelOrder = async (req, res) => {
             }
         }
 
-        // 9. Restore previous order status
+        // Restore previous order status
         if (cancellationApplied && order) {
             try {
                 await Order.updateOne(
