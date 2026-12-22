@@ -1,0 +1,396 @@
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.businessSelector {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.businessSelector label {
+  color: #625b54;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.selectWrapper {
+  position: relative;
+  min-width: 210px;
+}
+
+.selectWrapper select {
+  width: 100%;
+  appearance: none;
+  padding: 11px 38px 11px 14px;
+  border: 1px solid #e5dace;
+  border-radius: 12px;
+  background: #fffdf9;
+  color: #302d2a;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+.selectWrapper svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #81766b;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+}
+
+.statIcon {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+}
+
+.purple {
+  background: #eee6f8;
+  color: #9065bd;
+}
+
+.orange {
+  background: #fff0df;
+  color: #df9142;
+}
+
+.green {
+  background: #e3f2e9;
+  color: #319b78;
+}
+
+.statInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.statInfo span {
+  color: #81766b;
+  font-size: 12px;
+}
+
+.statInfo strong {
+  color: #302d2a;
+  font-size: 23px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.statInfo small {
+  color: #a0978e;
+  font-size: 11px;
+}
+
+.panel {
+  min-width: 0;
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.panelHeader h3 {
+  margin: 0 0 5px;
+  color: #302d2a;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.panelHeader p {
+  margin: 0;
+  color: #8c8176;
+  font-size: 12px;
+}
+
+.refreshButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid #e7dace;
+  border-radius: 11px;
+  background: #fffdf9;
+  color: #51483f;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.refreshButton:hover:not(:disabled) {
+  background: #f5eee5;
+  border-color: #d9c7b6;
+}
+
+.refreshButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+  padding: 11px 14px;
+  margin-bottom: 20px;
+  border: 1px solid #e8ded3;
+  border-radius: 12px;
+  background: #fffdf9;
+  color: #9b8e81;
+}
+
+.searchBox:focus-within {
+  border-color: #e99a79;
+  box-shadow: 0 0 0 3px rgba(241, 107, 85, 0.08);
+}
+
+.searchBox input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #302d2a;
+  font-size: 13px;
+}
+
+.searchBox input::placeholder {
+  color: #a69b90;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  padding: 13px 14px;
+  border-bottom: 1px solid #eee5dc;
+  background: #faf7f2;
+  color: #8b8075;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.table th:first-child {
+  border-radius: 9px 0 0 9px;
+}
+
+.table th:last-child {
+  border-radius: 0 9px 9px 0;
+}
+
+.table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid #f0e9e1;
+  color: #5f574f;
+  font-size: 12px;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: rgba(249, 244, 237, 0.65);
+}
+
+.customerCell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  min-width: 39px;
+  border-radius: 13px;
+  background: #eee6f8;
+  color: #9168b7;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.customerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.customerInfo strong {
+  color: #39332e;
+  font-size: 12px;
+}
+
+.customerInfo span {
+  color: #958a7f;
+  font-size: 11px;
+}
+
+.contactCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.contactCell a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #796b60;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.contactCell a:hover {
+  color: #e96a52;
+}
+
+.muted {
+  color: #aaa096;
+  font-size: 11px;
+}
+
+.orderCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 29px;
+  height: 27px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: #f0e9f7;
+  color: #9065bd;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.spending {
+  color: #319b78;
+  font-size: 12px;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 220px;
+  color: #a39486;
+  text-align: center;
+}
+
+.emptyState strong {
+  color: #51483f;
+  font-size: 14px;
+}
+
+.emptyState span {
+  color: #998d82;
+  font-size: 12px;
+}
+
+.error {
+  padding: 12px 14px;
+  border: 1px solid #f1c8c1;
+  border-radius: 10px;
+  background: #fff0ed;
+  color: #bb5146;
+  font-size: 12px;
+}
+
+.panelFooter {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #eee5dc;
+  color: #9b9085;
+  font-size: 11px;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .panelHeader {
+    align-items: flex-start;
+  }
+
+  .refreshButton {
+    padding: 9px 11px;
+  }
+
+  .businessSelector {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .selectWrapper {
+    width: 100%;
+  }
+}
