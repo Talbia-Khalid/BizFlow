@@ -1007,3 +1007,745 @@ a {
 .alert-close:hover {
   background: rgba(70, 81, 61, 0.08);
 }
+/* ========================================
+   BIZFLOW TOGGLE SYSTEM
+======================================== */
+
+.biz-toggle-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.toggle-label {
+  color: #46513d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.toggle-description {
+  color: #858879;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.biz-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 27px;
+  padding: 3px;
+
+  border: none;
+  border-radius: 30px;
+  background: #d8d9ce;
+  cursor: pointer;
+
+  transition: background 200ms ease;
+}
+
+.biz-toggle.toggle-active {
+  background: #778365;
+}
+
+.toggle-thumb {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+
+  transition: transform 200ms ease;
+}
+
+.toggle-active .toggle-thumb {
+  transform: translateX(21px);
+}
+
+.biz-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.biz-toggle:focus-visible {
+  outline: 3px solid rgba(119, 131, 101, 0.25);
+  outline-offset: 3px;
+}
+/* ========================================
+   BIZFLOW CHECKBOX SYSTEM
+======================================== */
+
+.biz-checkbox-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.biz-checkbox {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.checkbox-custom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+
+  border: 1.5px solid #c9cabb;
+  border-radius: 6px;
+  background: #fff;
+
+  transition: all 180ms ease;
+}
+
+.biz-checkbox:checked + .checkbox-custom {
+  background: #778365;
+  border-color: #778365;
+}
+
+.biz-checkbox:checked + .checkbox-custom::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.biz-checkbox:focus-visible + .checkbox-custom {
+  outline: 3px solid rgba(119, 131, 101, 0.22);
+  outline-offset: 3px;
+}
+
+.checkbox-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.checkbox-label {
+  color: #46513d;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.checkbox-description {
+  color: #858879;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.checkbox-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* ========================================
+   BIZFLOW PROGRESS BAR SYSTEM
+======================================== */
+
+.biz-progress-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+}
+
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress-label {
+  color: #46513d;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.progress-value {
+  color: #778365;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.biz-progress-track {
+  width: 100%;
+  overflow: hidden;
+  background: #e8e8de;
+  border-radius: 30px;
+}
+
+.progress-sm {
+  height: 5px;
+}
+
+.progress-md {
+  height: 9px;
+}
+
+.progress-lg {
+  height: 13px;
+}
+
+.biz-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+}
+/* ========================================
+   BIZFLOW TABS SYSTEM
+======================================== */
+
+.biz-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px;
+
+  background: rgba(226, 226, 213, 0.55);
+  border: 1px solid rgba(210, 211, 197, 0.65);
+  border-radius: 14px;
+
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.biz-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.biz-tab {
+  flex: 1;
+  min-width: max-content;
+  padding: 10px 17px;
+
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+
+  color: #858879;
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition: all 200ms ease;
+}
+
+.biz-tab:hover {
+  color: #46513d;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.biz-tab.active {
+  color: #46513d;
+  background: #fff;
+  font-weight: 650;
+  box-shadow: 0 2px 8px rgba(70, 81, 61, 0.08);
+}
+
+.biz-tab:focus-visible {
+  outline: 2px solid #899576;
+  outline-offset: 2px;
+}
+/* ========================================
+   BIZFLOW DROPDOWN SYSTEM
+======================================== */
+
+.biz-dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  min-height: 42px;
+  padding: 0 15px;
+
+  border: 1px solid #e2e1d7;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.75);
+
+  color: #46513d;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition: all 200ms ease;
+}
+
+.dropdown-trigger:hover {
+  border-color: #a5ad94;
+  background: #fff;
+}
+
+.dropdown-chevron {
+  transition: transform 200ms ease;
+}
+
+.dropdown-chevron.open {
+  transform: rotate(180deg);
+}
+
+.dropdown-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 101;
+
+  min-width: 180px;
+  padding: 6px;
+
+  background: rgba(250, 249, 244, 0.98);
+  border: 1px solid #e5e3d9;
+  border-radius: 14px;
+
+  box-shadow: 0 12px 35px rgba(40, 45, 32, 0.12);
+  animation: dropdown-appear 160ms ease-out;
+}
+
+.dropdown-right {
+  right: 0;
+}
+
+.dropdown-left {
+  left: 0;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+
+  color: #46513d;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown-item:hover:not(:disabled) {
+  background: #eeeee5;
+}
+
+.dropdown-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dropdown-item-danger {
+  color: #b96e64;
+}
+
+.dropdown-item-danger:hover:not(:disabled) {
+  background: #f9eeeb;
+}
+
+@keyframes dropdown-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* ========================================
+   BIZFLOW TOOLTIP SYSTEM
+======================================== */
+
+.biz-tooltip-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.biz-tooltip {
+  position: absolute;
+  z-index: 200;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 11px;
+
+  border-radius: 9px;
+  background: #46513d;
+  color: #fff;
+
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 180ms ease;
+}
+
+.biz-tooltip-wrapper:hover .biz-tooltip,
+.biz-tooltip-wrapper:focus-within .biz-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.biz-tooltip-top {
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.biz-tooltip-bottom {
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.biz-tooltip-left {
+  right: calc(100% + 9px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.biz-tooltip-right {
+  left: calc(100% + 9px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* ========================================
+   BIZFLOW EMPTY STATE SYSTEM
+======================================== */
+
+.biz-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 45px 20px;
+  text-align: center;
+}
+
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 68px;
+  height: 68px;
+  border-radius: 22px;
+
+  background: #e9eadf;
+  color: #778365;
+}
+
+.empty-state-title {
+  margin: 5px 0 0;
+  color: #46513d;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.empty-state-description {
+  max-width: 340px;
+  margin: 0 0 8px;
+
+  color: #858879;
+  font-size: 13px;
+  line-height: 1.6;
+}
+/* ========================================
+   BIZFLOW PAGINATION SYSTEM
+======================================== */
+
+.biz-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  padding: 12px 0;
+}
+
+.pagination-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+
+  border: 1px solid #e2e1d7;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.75);
+
+  color: #46513d;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.pagination-button:hover:not(:disabled) {
+  background: #e9eadf;
+  border-color: #c7cbb9;
+}
+
+.pagination-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination-info {
+  color: #858879;
+  font-size: 13px;
+}
+
+.pagination-info strong {
+  color: #46513d;
+  font-weight: 650;
+}
+/* ========================================
+   BIZFLOW SEARCH INPUT SYSTEM
+======================================== */
+
+.biz-search-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid #e2e1d7;
+  border-radius: 13px;
+
+  transition: all 200ms ease;
+}
+
+.biz-search-wrapper:focus-within {
+  background: #fff;
+  border-color: #899576;
+  box-shadow: 0 0 0 4px rgba(119, 131, 101, 0.10);
+}
+
+.search-icon {
+  flex-shrink: 0;
+  color: #899071;
+}
+
+.biz-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: #30372c;
+  font-size: 13px;
+}
+
+.biz-search-input::placeholder {
+  color: #a3a497;
+}
+
+.biz-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 28px;
+  height: 28px;
+
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+
+  color: #858879;
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  background: #eeeee5;
+  color: #46513d;
+}
+/* ========================================
+   BIZFLOW STAT CARD SYSTEM
+======================================== */
+
+.biz-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+
+  min-width: 0;
+  padding: 22px;
+
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(226, 225, 215, 0.9);
+  border-radius: 19px;
+
+  box-shadow: 0 5px 20px rgba(70, 81, 61, 0.045);
+  backdrop-filter: blur(12px);
+}
+
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stat-card-title {
+  color: #858879;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.stat-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 43px;
+  height: 43px;
+
+  border-radius: 13px;
+  background: #e9eadf;
+  color: #778365;
+}
+
+.stat-card-value {
+  margin: 0;
+  color: #30372c;
+  font-size: clamp(23px, 3vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  overflow-wrap: anywhere;
+}
+
+.stat-card-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.stat-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.stat-up {
+  color: #668663;
+}
+
+.stat-down {
+  color: #bd7569;
+}
+
+.stat-down svg {
+  transform: rotate(90deg);
+}
+
+.stat-description {
+  color: #a3a497;
+  font-size: 11px;
+}
+/* ========================================
+   BIZFLOW SECTION HEADER SYSTEM
+======================================== */
+
+.biz-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+.section-header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.section-header-title {
+  margin: 0;
+  color: #46513d;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.section-header-description {
+  margin: 0;
+  color: #858879;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .biz-section-header {
+    align-items: flex-start;
+  }
+
+  .section-header-title {
+    font-size: 18px;
+  }
+}
