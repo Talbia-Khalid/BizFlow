@@ -13,6 +13,8 @@ const inventoryRoutes = require("./routes/inventoryRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const superAdminRoutes = require("./routes/superAdminRoutes");
+const businessDashboardRoutes = require("./routes/businessDashboardRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 const app = express();
 
@@ -30,6 +32,9 @@ app.use("/api/v1/inventory", inventoryRoutes);
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/invoices", invoiceRoutes);
 app.use("/api/v1/super-admin", superAdminRoutes);
+app.use("/api/v1/business-dashboard", businessDashboardRoutes);
+app.use("/api/v1/notifications", notificationRoutes);
+
 
 // Welcome Route
 app.get("/", (req, res) => {

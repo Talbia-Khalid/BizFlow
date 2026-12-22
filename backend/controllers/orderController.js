@@ -6,6 +6,8 @@ const Order = require("../models/Order");
 const Product = require("../models/Product");
 const Business = require("../models/Business");
 const User = require("../models/User");
+const Notification = require("../models/Notification");
+
 const sendEmail = require("../services/emailService");
 const { createInvoiceFromOrder } = require("../services/invoiceService");
 const generateInvoicePDF = require("../services/pdfInvoiceService");
@@ -250,7 +252,7 @@ const placeOrder = async (req, res) => {
     }
 
     // Order is successfully saved.
-    // Invoice/email failures must not delete the order or restore stock.
+    // Invoice/email/notification failures must not delete the order or restore stock.
 
     // 13. Generate invoice and PDF
     let generatedInvoice = null;
@@ -369,7 +371,30 @@ const placeOrder = async (req, res) => {
         console.error("Business order email failed:", emailError.message);
     }
 
-    // 16. Successful response
+    // 16. Create in-app notification for business owner
+    let inAppNotificationCreated = false;
+
+    try {
+        if (business.owner) {
+            await Notification.create({
+                recipient: business.owner,
+                business: business._id,
+                order: createdOrder._id,
+                type: "new_order",
+                title: "New Order Received",
+                message: `You received a new order ${createdOrder.orderNumber} worth Rs. ${createdOrder.totalAmount}.`
+            });
+
+            inAppNotificationCreated = true;
+        }
+    } catch (notificationError) {
+        console.error(
+            "New order in-app notification failed:",
+            notificationError.message
+        );
+    }
+
+    // 17. Successful response
     return res.status(201).json({
         success: true,
         message: "Order placed successfully.",
@@ -383,11 +408,120 @@ const placeOrder = async (req, res) => {
 
         notifications: {
             customerEmailSent,
-            businessEmailSent
+            businessEmailSent,
+            inAppNotificationCreated
         },
 
         order: createdOrder
     });
+};
+
+
+// GET BUSINESS ORDERS
+const getBusinessOrders = async (req, res) => {
+    try {
+        const { businessId } = req.params;
+        const { search = "", status = "", page = 1, limit = 10 } = req.query;
+
+        if (!mongoose.Types.ObjectId.isValid(businessId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid business ID."
+            });
+        }
+
+        // Verify business ownership and approval
+        const business = await Business.findOne({
+            _id: businessId,
+            owner: req.user._id,
+            status: "approved",
+            isActive: true
+        });
+
+        if (!business) {
+            return res.status(404).json({
+                success: false,
+                message: "Approved business not found."
+            });
+        }
+
+        const filter = {
+            business: business._id
+        };
+
+        // Search by order number or customer information
+        if (search.trim()) {
+            const escapedSearch = search.trim().replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+
+            const searchRegex = new RegExp(escapedSearch, "i");
+
+            filter.$or = [
+                { orderNumber: searchRegex },
+                { customerName: searchRegex },
+                { customerEmail: searchRegex },
+                { customerPhone: searchRegex }
+            ];
+        }
+
+        // Filter by order status
+        if (status && status !== "all") {
+            const allowedStatuses = [
+                "pending",
+                "confirmed",
+                "processing",
+                "ready",
+                "shipped",
+                "delivered",
+                "cancelled"
+            ];
+
+            if (!allowedStatuses.includes(status)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid order status."
+                });
+            }
+
+            filter.status = status;
+        }
+
+        const currentPage = Math.max(1, Number(page) || 1);
+        const pageLimit = Math.min(100, Math.max(1, Number(limit) || 10));
+
+        const totalOrders = await Order.countDocuments(filter);
+
+        const orders = await Order.find(filter)
+            .sort({ createdAt: -1 })
+            .skip((currentPage - 1) * pageLimit)
+            .limit(pageLimit)
+            .lean();
+
+        return res.status(200).json({
+            success: true,
+            business: {
+                id: business._id,
+                name: business.name
+            },
+            orders,
+            pagination: {
+                currentPage,
+                totalPages: Math.ceil(totalOrders / pageLimit),
+                totalOrders,
+                limit: pageLimit
+            }
+        });
+
+    } catch (error) {
+        console.error("Get business orders error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch business orders."
+        });
+    }
 };
 
 
@@ -538,10 +672,37 @@ const cancelOrder = async (req, res) => {
             );
         }
 
+        // 8. Create in-app notification for business owner
+        let businessInAppNotificationCreated = false;
+
+        try {
+            const orderBusiness = await Business.findById(order.business)
+                .select("owner");
+
+            if (orderBusiness?.owner) {
+                await Notification.create({
+                    recipient: orderBusiness.owner,
+                    business: order.business,
+                    order: cancelledOrder._id,
+                    type: "order_cancelled",
+                    title: "Order Cancelled",
+                    message: `Order ${order.orderNumber} worth Rs. ${order.totalAmount} has been cancelled by the customer.`
+                });
+
+                businessInAppNotificationCreated = true;
+            }
+        } catch (notificationError) {
+            console.error(
+                "Order cancellation notification failed:",
+                notificationError.message
+            );
+        }
+
         return res.status(200).json({
             success: true,
             message: "Order cancelled successfully.",
             customerEmailSent,
+            businessInAppNotificationCreated,
             order: cancelledOrder
         });
 
@@ -601,4 +762,8 @@ const cancelOrder = async (req, res) => {
 };
 
 
-module.exports = { placeOrder, cancelOrder };
+module.exports = {
+    placeOrder,
+    cancelOrder,
+    getBusinessOrders
+};

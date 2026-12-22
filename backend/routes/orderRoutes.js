@@ -4,18 +4,23 @@ const router = express.Router();
 
 const {
     placeOrder,
-    cancelOrder
+    cancelOrder,
+    getBusinessOrders
 } = require("../controllers/orderController");
 
 const protect = require("../middleware/authMiddleware");
+const authorizeRoles = require("../middleware/roleMiddleware");
 
 // All order routes require authentication
 router.use(protect);
 
-// Place an order
+// Business Owner: Get business orders
+router.get("/:businessId", authorizeRoles("business_owner"), getBusinessOrders);
+
+// Customer: Place an order
 router.post("/:businessId", placeOrder);
 
-// Cancel customer's own order
+// Customer: Cancel their own order
 router.patch("/:orderId/cancel", cancelOrder);
 
 module.exports = router;
