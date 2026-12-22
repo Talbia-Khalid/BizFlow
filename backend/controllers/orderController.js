@@ -8,6 +8,7 @@ const Business = require("../models/Business");
 const User = require("../models/User");
 const sendEmail = require("../services/emailService");
 const { createInvoiceFromOrder } = require("../services/invoiceService");
+const generateInvoicePDF = require("../services/pdfInvoiceService");
 
 // PLACE ORDER
 const placeOrder = async (req, res) => {
@@ -249,23 +250,45 @@ const placeOrder = async (req, res) => {
     }
 
     // Order is successfully saved.
-    // Invoice or email failures must not delete the order or restore stock.
+    // Invoice/email failures must not delete the order or restore stock.
 
-    // 13. Automatically generate invoice
+    // 13. Generate invoice and PDF
     let generatedInvoice = null;
     let invoiceGenerated = false;
+    let invoicePdfBuffer = null;
 
     try {
         generatedInvoice = await createInvoiceFromOrder(createdOrder);
         invoiceGenerated = true;
+
+        invoicePdfBuffer = await generateInvoicePDF(
+            generatedInvoice,
+            business
+        );
+
+        console.log(
+            `Invoice PDF generated: ${generatedInvoice.invoiceNumber}`
+        );
+
     } catch (invoiceError) {
         console.error(
-            "Automatic invoice generation failed:",
+            "Automatic invoice/PDF generation failed:",
             invoiceError.message
         );
     }
 
-    // 14. Send customer confirmation email
+    // Prepare PDF attachment
+    const invoiceAttachments = invoicePdfBuffer && generatedInvoice
+        ? [
+            {
+                filename: `${generatedInvoice.invoiceNumber}.pdf`,
+                content: invoicePdfBuffer,
+                contentType: "application/pdf"
+            }
+        ]
+        : [];
+
+    // 14. Send customer confirmation email with invoice PDF
     let customerEmailSent = false;
     let businessEmailSent = false;
 
@@ -279,12 +302,21 @@ const placeOrder = async (req, res) => {
                 <p>Your order has been successfully placed.</p>
                 <p><strong>Order Number:</strong> ${createdOrder.orderNumber}</p>
                 <p><strong>Business:</strong> ${business.name}</p>
+                <p><strong>Invoice Number:</strong> ${
+                    generatedInvoice?.invoiceNumber || "Pending"
+                }</p>
                 <p><strong>Total Amount:</strong> Rs. ${createdOrder.totalAmount}</p>
                 <p><strong>Payment Method:</strong> ${createdOrder.paymentMethod}</p>
+                <p>Your invoice is attached as a PDF ${
+                    invoicePdfBuffer
+                        ? "for your records."
+                        : "could not be generated. Please contact the business."
+                }</p>
                 <p>You can cancel this order within 42 hours of placement,
                 provided it has not been shipped or delivered.</p>
                 <p>Thank you for choosing BizFlow!</p>
-            `
+            `,
+            attachments: invoiceAttachments
         });
 
         customerEmailSent = true;
@@ -293,7 +325,7 @@ const placeOrder = async (req, res) => {
         console.error("Customer order email failed:", emailError.message);
     }
 
-    // 15. Notify the business receiving this order
+    // 15. Notify business with invoice PDF
     try {
         let businessEmail = business.email;
 
@@ -311,16 +343,22 @@ const placeOrder = async (req, res) => {
                 html: `
                     <h2>You received a new order!</h2>
                     <p><strong>Order Number:</strong> ${createdOrder.orderNumber}</p>
+                    <p><strong>Invoice Number:</strong> ${
+                        generatedInvoice?.invoiceNumber || "Pending"
+                    }</p>
                     <p><strong>Customer:</strong> ${createdOrder.customerName}</p>
                     <p><strong>Customer Email:</strong> ${createdOrder.customerEmail}</p>
                     <p><strong>Customer Phone:</strong> ${createdOrder.customerPhone || "Not provided"}</p>
                     <p><strong>Delivery Address:</strong> ${createdOrder.deliveryAddress}</p>
                     <p><strong>Total Amount:</strong> Rs. ${createdOrder.totalAmount}</p>
+                    <p>The invoice PDF is attached for your records.</p>
                     <p>Please log in to BizFlow to manage this order.</p>
-                `
+                `,
+                attachments: invoiceAttachments
             });
 
             businessEmailSent = true;
+
         } else {
             console.error(
                 "No notification email configured for this business."
@@ -339,7 +377,8 @@ const placeOrder = async (req, res) => {
         invoice: {
             generated: invoiceGenerated,
             invoiceId: generatedInvoice?._id || null,
-            invoiceNumber: generatedInvoice?.invoiceNumber || null
+            invoiceNumber: generatedInvoice?.invoiceNumber || null,
+            pdfAttached: invoiceAttachments.length > 0
         },
 
         notifications: {
@@ -364,7 +403,7 @@ const cancelOrder = async (req, res) => {
         if (req.user.role !== "customer") {
             return res.status(403).json({
                 success: false,
-                message: "Only customers can cancel orders."
+                message: "Only customer accounts can cancel orders."
             });
         }
 
