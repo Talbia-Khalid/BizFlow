@@ -2,6 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+
 import {
   ShoppingBag,
   Search,
@@ -40,10 +42,15 @@ const statusVariant = {
 };
 
 export default function OrdersPage() {
+  const searchParams = useSearchParams();
+
+  const initialSearch = searchParams.get("search") || "";
+
   const [businesses, setBusinesses] = useState([]);
   const [businessId, setBusinessId] = useState("");
 
   const [orders, setOrders] = useState([]);
+
   const [pagination, setPagination] = useState({
     currentPage: 1,
     totalPages: 1,
@@ -51,14 +58,17 @@ export default function OrdersPage() {
     limit: 10,
   });
 
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState(initialSearch);
+  const [search, setSearch] = useState(initialSearch);
   const [status, setStatus] = useState("all");
 
   const [loadingBusinesses, setLoadingBusinesses] = useState(true);
   const [loadingOrders, setLoadingOrders] = useState(false);
+
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
+  const [refreshKey, setRefreshKey] = useState(0);
+
 
   // Load approved businesses
   useEffect(() => {
@@ -140,29 +150,10 @@ export default function OrdersPage() {
     return () => {
       isMounted = false;
     };
-  }, [businessId, search, status, page]);
+  }, [businessId, search, status, page, refreshKey]);
 
   const handleRefresh = () => {
-    setPage((current) => current);
-    setSearchInput((current) => current);
-    
-    // Re-fetch by changing the current page state
-    setLoadingOrders(true);
-    apiRequest(
-      `/orders/${businessId}?${new URLSearchParams({
-        search,
-        status,
-        page: String(page),
-        limit: "10",
-      }).toString()}`
-    )
-      .then((data) => {
-        setOrders(data.orders || []);
-        setPagination(data.pagination);
-        setError("");
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoadingOrders(false));
+    setRefreshKey((current) => current + 1);
   };
 
   if (loadingBusinesses) {
@@ -176,6 +167,7 @@ export default function OrdersPage() {
           title="Orders"
           description="Manage customer orders for your business."
         />
+
         <GlassCard hover={false}>
           No approved and active business was found.
         </GlassCard>
@@ -193,6 +185,7 @@ export default function OrdersPage() {
       {businesses.length > 1 && (
         <div className="orders-toolbar">
           <label htmlFor="ordersBusiness">Business</label>
+
           <select
             id="ordersBusiness"
             value={businessId}
@@ -213,6 +206,7 @@ export default function OrdersPage() {
       <div className="orders-summary">
         <GlassCard hover={false} className="orders-summary-card">
           <ShoppingBag size={22} />
+
           <div>
             <span>Total matching orders</span>
             <strong>{pagination.totalOrders}</strong>
@@ -224,6 +218,7 @@ export default function OrdersPage() {
         <div className="orders-controls">
           <div className="orders-search">
             <Search size={18} />
+
             <input
               type="search"
               placeholder="Search order number or customer..."
