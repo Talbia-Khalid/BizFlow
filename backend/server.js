@@ -8,6 +8,7 @@ const teamRoutes = require("./routes/teamRoutes");
 const productRoutes = require("./routes/productRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const invoiceRoutes = require("./routes/invoiceRoutes");
 
 
 const app = express();
@@ -20,6 +21,8 @@ app.use("/api/v1/team", teamRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/inventory", inventoryRoutes);
 app.use("/api/v1/orders", orderRoutes);
+app.use("/api/v1/invoices", invoiceRoutes);
+
 
 
 app.get("/", (req, res) => {
