@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -8,7 +9,7 @@ import {
 } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 
-export default function Topbar() {
+export default function Topbar({ onMenuClick }) {
   return (
     <header className="biz-topbar">
       <div className="topbar-left">
@@ -16,6 +17,7 @@ export default function Topbar() {
           type="button"
           className="topbar-menu-button"
           aria-label="Open navigation"
+          onClick={onMenuClick}
         >
           <Menu size={22} />
         </button>

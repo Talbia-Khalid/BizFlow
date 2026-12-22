@@ -2624,3 +2624,152 @@ body {
   .order-row { grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:12px 0; }
   .order-row .biz-badge { grid-column:2; justify-self:end; }
 }
+
+/* =========================================
+   RESPONSIVE SIDEBAR & MOBILE NAVIGATION
+========================================= */
+
+.sidebar-mobile-header {
+  display: none;
+}
+
+.sidebar-close-button {
+  display: none;
+}
+
+.sidebar-overlay {
+  display: none;
+}
+
+/* Tablet and mobile */
+@media (max-width: 1024px) {
+  .biz-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(290px, 85vw);
+    height: 100dvh;
+    z-index: 1200;
+    transform: translateX(-105%);
+    transition: transform 0.35s ease;
+    overflow-y: auto;
+    border-radius: 0 24px 24px 0;
+  }
+
+  .biz-sidebar.biz-sidebar-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 8px 4px;
+    font-weight: 700;
+    color: var(--foreground, #302D2A);
+  }
+
+  .sidebar-close-button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(80, 60, 40, 0.12);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.65);
+    color: #302D2A;
+    cursor: pointer;
+  }
+
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(35, 29, 24, 0.42);
+    backdrop-filter: blur(4px);
+    cursor: pointer;
+  }
+
+  .dashboard-layout {
+    display: block;
+  }
+
+  .dashboard-main {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .topbar-menu-button {
+    display: grid;
+    place-items: center;
+  }
+}
+
+/* Small phones */
+@media (max-width: 600px) {
+  .biz-topbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .topbar-subtitle {
+    display: none;
+  }
+
+  .topbar-profile-info,
+  .topbar-profile > svg,
+  .topbar-divider {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 8px;
+  }
+
+  .dashboard-content {
+    padding: 18px 14px;
+  }
+}
+
+/* Prevent background scrolling while drawer is open */
+@media (max-width: 1024px) {
+  .sidebar-open {
+    overflow: hidden;
+  }
+}
+
+/* FIX: Restore sidebar visibility for mobile drawer */
+
+@media (max-width: 1024px) {
+  .biz-sidebar {
+    display: flex !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(290px, 85vw);
+    height: 100dvh;
+    margin: 0;
+    z-index: 1200;
+
+    transform: translateX(-105%);
+    transition: transform 0.35s ease;
+
+    overflow-y: auto;
+    border-radius: 0 24px 24px 0;
+  }
+
+  .biz-sidebar.biz-sidebar-open {
+    transform: translateX(0);
+  }
+
+  .dashboard-main {
+    margin-left: 0;
+  }
+}
