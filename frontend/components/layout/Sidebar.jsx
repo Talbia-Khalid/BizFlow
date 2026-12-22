@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -14,6 +14,7 @@ import {
   Store,
   ChevronLeft,
   X,
+  LogOut,
 } from "lucide-react";
 
 const navigation = [
@@ -27,6 +28,15 @@ const navigation = [
 
 export default function Sidebar({ isOpen, onClose }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    onClose?.();
+    router.replace("/login");
+  };
 
   return (
     <aside className={`biz-sidebar ${isOpen ? "biz-sidebar-open" : ""}`}>
@@ -99,6 +109,15 @@ export default function Sidebar({ isOpen, onClose }) {
           <Settings size={19} strokeWidth={1.8} />
           <span>Settings</span>
         </Link>
+
+        <button
+          type="button"
+          className="sidebar-link sidebar-logout-button"
+          onClick={handleLogout}
+        >
+          <LogOut size={19} strokeWidth={1.8} />
+          <span>Logout</span>
+        </button>
 
         <div className="sidebar-business-card">
           <div className="business-card-icon">
