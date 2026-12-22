@@ -536,3 +536,167 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+/* ========================================
+   BIZFLOW INPUT SYSTEM
+======================================== */
+
+.biz-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.biz-input-label {
+  color: #46513d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input-required {
+  color: #bd7569;
+}
+
+.biz-input-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 48px;
+  padding: 0 15px;
+
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #e2e1d7;
+  border-radius: 14px;
+
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background 200ms ease;
+}
+
+.biz-input-container:focus-within {
+  background: #fff;
+  border-color: #899576;
+  box-shadow: 0 0 0 4px rgba(119, 131, 101, 0.10);
+}
+
+.biz-input-container.has-error {
+  border-color: #c77c72;
+}
+
+.biz-input-icon {
+  display: flex;
+  align-items: center;
+  color: #899071;
+  flex-shrink: 0;
+}
+
+.biz-input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: #30372c;
+  font-size: 14px;
+}
+
+.biz-input::placeholder {
+  color: #a3a497;
+}
+
+.biz-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.biz-input-error {
+  margin: 0;
+  color: #b96e64;
+  font-size: 12px;
+  font-weight: 500;
+}
+/* ========================================
+   BIZFLOW SELECT SYSTEM
+======================================== */
+
+.biz-select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 25px;
+}
+
+.biz-select:disabled {
+  cursor: not-allowed;
+}
+
+.select-arrow {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #778365;
+  font-size: 19px;
+  pointer-events: none;
+}
+
+.biz-input-container {
+  position: relative;
+}
+
+.biz-select option {
+  color: #30372c;
+  background: #fff;
+}
+/* ========================================
+   BIZFLOW TEXTAREA SYSTEM
+======================================== */
+
+.biz-textarea-container {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #e2e1d7;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.biz-textarea-container:focus-within {
+  background: #fff;
+  border-color: #899576;
+  box-shadow: 0 0 0 4px rgba(119, 131, 101, 0.10);
+}
+
+.biz-textarea-container.has-error {
+  border-color: #c77c72;
+}
+
+.biz-textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  padding: 14px 15px;
+  resize: vertical;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: #30372c;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.biz-textarea::placeholder {
+  color: #a3a497;
+}
+
+.biz-textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
