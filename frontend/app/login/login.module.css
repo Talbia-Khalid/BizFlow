@@ -1,0 +1,209 @@
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    background:
+        radial-gradient(circle at 15% 15%, rgba(241, 107, 85, 0.16), transparent 32%),
+        radial-gradient(circle at 85% 85%, rgba(49, 155, 120, 0.13), transparent 32%),
+        #F5F0E7;
+    position: relative;
+    overflow: hidden;
+}
+
+.backgroundShape {
+    position: absolute;
+    width: 430px;
+    height: 430px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(245, 155, 56, 0.18), rgba(167, 122, 214, 0.12));
+    filter: blur(65px);
+    top: -150px;
+    right: -100px;
+    pointer-events: none;
+}
+
+.loginCard {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 460px;
+    padding: 45px;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.66);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 25px 70px rgba(65, 49, 35, 0.10);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 42px;
+    color: #302D2A;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.brandIcon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #F16B55, #F59B38);
+    color: white;
+    box-shadow: 0 7px 18px rgba(241, 107, 85, 0.25);
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #C94F79;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.heading h1 {
+    margin: 0 0 10px;
+    color: #302D2A;
+    font-size: 35px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+}
+
+.heading p {
+    margin: 0 0 30px;
+    color: #77716B;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.loginCard form {
+    display: flex;
+    flex-direction: column;
+}
+
+.loginCard label {
+    margin: 0 0 9px;
+    color: #403A35;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.inputWrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 53px;
+    padding: 0 15px;
+    margin-bottom: 22px;
+    border: 1px solid #E9DFD2;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.78);
+    color: #A18C7B;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.inputWrapper:focus-within {
+    border-color: #F16B55;
+    box-shadow: 0 0 0 3px rgba(241, 107, 85, 0.12);
+}
+
+.inputWrapper input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #302D2A;
+    font: inherit;
+    font-size: 14px;
+}
+
+.inputWrapper input::placeholder {
+    color: #B5AAA0;
+}
+
+.error {
+    margin: -5px 0 18px;
+    color: #C94F50;
+    font-size: 13px;
+}
+
+.submitButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 54px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(110deg, #F16B55, #E96A52, #C94F79);
+    color: white;
+    font-size: 15px;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: 0 9px 22px rgba(201, 79, 121, 0.22);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.submitButton:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 13px 27px rgba(201, 79, 121, 0.30);
+}
+
+.submitButton:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.footer {
+    margin: 28px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid #E9DFD2;
+    color: #91867C;
+    font-size: 11px;
+    text-align: center;
+}
+
+@media (max-width: 520px) {
+    .loginCard {
+        padding: 32px 24px;
+    }
+
+    .heading h1 {
+        font-size: 30px;
+    }
+
+    .brand {
+        margin-bottom: 32px;
+    }
+}
+.passwordToggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: #A18C7B;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.passwordToggle:hover {
+    color: #F16B55;
+}
+
+.passwordToggle:focus-visible {
+    outline: 2px solid #F16B55;
+    border-radius: 5px;
+}
