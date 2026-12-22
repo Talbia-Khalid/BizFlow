@@ -79,8 +79,23 @@ const userSchema = new mongoose.Schema(
         deletedAt: {
             type: Date,
             default: null
+        },
+
+        // Password Reset Fields
+        resetPasswordToken: {
+            type: String,
+            default: null,
+            select: false
+        },
+
+        resetPasswordExpires: {
+            type: Date,
+            default: null,
+            select: false
         }
+
     },
+    
     {
         timestamps: true
     }
