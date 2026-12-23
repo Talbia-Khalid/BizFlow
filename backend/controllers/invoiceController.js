@@ -416,10 +416,61 @@ const getInvoiceById = async (req, res) => {
     }
 };
 
+// DOWNLOAD INVOICE PDF
+const downloadInvoicePDF = async (req, res) => {
+    try {
+        const { businessId, invoiceId } = req.params;
 
+        const business = await verifyBusinessOwner(
+            businessId,
+            req.user._id
+        );
+
+        if (!business) {
+            return res.status(403).json({
+                success: false,
+                message: "Business not found or you are not authorized."
+            });
+        }
+
+        const invoice = await Invoice.findOne({
+            _id: invoiceId,
+            business: business._id
+        });
+
+        if (!invoice) {
+            return res.status(404).json({
+                success: false,
+                message: "Invoice not found."
+            });
+        }
+
+        const generateInvoicePDF = require("../services/pdfInvoiceService");
+
+        const pdfBuffer = await generateInvoicePDF(invoice, business);
+
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${invoice.invoiceNumber}.pdf"`
+        );
+        res.setHeader("Content-Length", pdfBuffer.length);
+
+        return res.send(pdfBuffer);
+
+    } catch (error) {
+        console.error("Download Invoice PDF Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to generate invoice PDF."
+        });
+    }
+};
 module.exports = {
     createManualInvoice,
     generateOrderInvoice,
     getBusinessInvoices,
-    getInvoiceById
+    getInvoiceById,
+    downloadInvoicePDF
 };

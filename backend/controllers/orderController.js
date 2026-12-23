@@ -12,7 +12,134 @@ const sendEmail = require("../services/emailService");
 const { createInvoiceFromOrder } = require("../services/invoiceService");
 const generateInvoicePDF = require("../services/pdfInvoiceService");
 
+// ============================================
+// UPDATE ORDER STATUS
+// ============================================
+
+const updateOrderStatus = async (req, res) => {
+    try {
+        const { orderId } = req.params;
+        const { status: newStatus } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(orderId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order ID."
+            });
+        }
+
+        const allowedTransitions = {
+            pending: ["confirmed"],
+            confirmed: ["processing"],
+            processing: ["ready"],
+            ready: ["shipped"],
+            shipped: ["delivered"],
+            delivered: [],
+            cancelled: []
+        };
+
+        if (
+            typeof newStatus !== "string" ||
+            !Object.prototype.hasOwnProperty.call(
+                allowedTransitions,
+                newStatus
+            )
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order status."
+            });
+        }
+
+        const order = await Order.findById(orderId);
+
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found."
+            });
+        }
+
+        const business = await Business.findById(order.business)
+            .select("name owner");
+
+        if (!business) {
+            return res.status(404).json({
+                success: false,
+                message: "Business not found."
+            });
+        }
+
+        const isSuperAdmin = req.user.role === "super_admin";
+
+        const isOwner =
+            req.user.role === "business_owner" &&
+            String(business.owner) === String(req.user._id);
+
+        const isAssignedManager =
+            req.user.role === "manager" &&
+            String(req.user.business) === String(business._id);
+
+        if (!isSuperAdmin && !isOwner && !isAssignedManager) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to update this order."
+            });
+        }
+
+        if (!allowedTransitions[order.status].includes(newStatus)) {
+            return res.status(400).json({
+                success: false,
+                message: `Order cannot move from '${order.status}' to '${newStatus}'.`
+            });
+        }
+
+        const updatedOrder = await Order.findOneAndUpdate(
+            {
+                _id: order._id,
+                status: order.status
+            },
+            {
+                $set: {
+                    status: newStatus
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        )
+            .populate("customer", "name email phone")
+            .populate("business", "name");
+
+        if (!updatedOrder) {
+            return res.status(409).json({
+                success: false,
+                message: "Order status changed. Please refresh and try again."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: `Order status updated to ${newStatus}.`,
+            order: updatedOrder
+        });
+
+    } catch (error) {
+        console.error("Update order status error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update order status."
+        });
+    }
+};
+
+
+// ============================================
 // PLACE ORDER
+// ============================================
+
 const placeOrder = async (req, res) => {
     let reducedItems = [];
     let createdOrder = null;
@@ -417,7 +544,10 @@ const placeOrder = async (req, res) => {
 };
 
 
+// ============================================
 // GET BUSINESS ORDERS
+// ============================================
+
 const getBusinessOrders = async (req, res) => {
     try {
         const { businessId } = req.params;
@@ -525,7 +655,10 @@ const getBusinessOrders = async (req, res) => {
 };
 
 
+// ============================================
 // CANCEL ORDER
+// ============================================
+
 const cancelOrder = async (req, res) => {
     let order = null;
     let previousStatus = null;
@@ -762,8 +895,13 @@ const cancelOrder = async (req, res) => {
 };
 
 
+// ============================================
+// EXPORT CONTROLLERS
+// ============================================
+
 module.exports = {
     placeOrder,
     cancelOrder,
-    getBusinessOrders
+    getBusinessOrders,
+    updateOrderStatus
 };

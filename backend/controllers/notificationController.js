@@ -2,10 +2,17 @@
 const mongoose = require("mongoose");
 const Notification = require("../models/Notification");
 
+// ============================================
 // GET BUSINESS OWNER NOTIFICATIONS
+// ============================================
+
 const getNotifications = async (req, res) => {
     try {
-        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const page = Math.max(
+            1,
+            parseInt(req.query.page, 10) || 1
+        );
+
         const limit = Math.min(
             50,
             Math.max(1, parseInt(req.query.limit, 10) || 20)
@@ -15,22 +22,25 @@ const getNotifications = async (req, res) => {
             recipient: req.user._id
         };
 
-        const [notifications, unreadCount, totalNotifications] =
-            await Promise.all([
-                Notification.find(filter)
-                    .populate("order", "orderNumber status totalAmount")
-                    .populate("business", "name")
-                    .sort({ createdAt: -1 })
-                    .skip((page - 1) * limit)
-                    .limit(limit),
+        const [
+            notifications,
+            unreadCount,
+            totalNotifications
+        ] = await Promise.all([
+            Notification.find(filter)
+                .populate("order", "orderNumber status totalAmount")
+                .populate("business", "name")
+                .sort({ createdAt: -1 })
+                .skip((page - 1) * limit)
+                .limit(limit),
 
-                Notification.countDocuments({
-                    ...filter,
-                    isRead: false
-                }),
+            Notification.countDocuments({
+                ...filter,
+                isRead: false
+            }),
 
-                Notification.countDocuments(filter)
-            ]);
+            Notification.countDocuments(filter)
+        ]);
 
         return res.status(200).json({
             success: true,
@@ -40,6 +50,7 @@ const getNotifications = async (req, res) => {
             totalPages: Math.ceil(totalNotifications / limit),
             notifications
         });
+
     } catch (error) {
         console.error("Get notifications error:", error);
 
@@ -50,10 +61,16 @@ const getNotifications = async (req, res) => {
     }
 };
 
+
+// ============================================
 // MARK ONE NOTIFICATION AS READ
+// ============================================
+
 const markNotificationAsRead = async (req, res) => {
     try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.notificationId)) {
+        const { notificationId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(notificationId)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid notification ID."
@@ -62,11 +79,13 @@ const markNotificationAsRead = async (req, res) => {
 
         const notification = await Notification.findOneAndUpdate(
             {
-                _id: req.params.notificationId,
+                _id: notificationId,
                 recipient: req.user._id
             },
             {
-                isRead: true
+                $set: {
+                    isRead: true
+                }
             },
             {
                 new: true
@@ -85,6 +104,7 @@ const markNotificationAsRead = async (req, res) => {
             message: "Notification marked as read.",
             notification
         });
+
     } catch (error) {
         console.error("Mark notification as read error:", error);
 
@@ -95,7 +115,11 @@ const markNotificationAsRead = async (req, res) => {
     }
 };
 
+
+// ============================================
 // MARK ALL NOTIFICATIONS AS READ
+// ============================================
+
 const markAllNotificationsAsRead = async (req, res) => {
     try {
         const result = await Notification.updateMany(
@@ -104,7 +128,9 @@ const markAllNotificationsAsRead = async (req, res) => {
                 isRead: false
             },
             {
-                isRead: true
+                $set: {
+                    isRead: true
+                }
             }
         );
 
@@ -113,6 +139,7 @@ const markAllNotificationsAsRead = async (req, res) => {
             message: "All notifications marked as read.",
             modifiedCount: result.modifiedCount
         });
+
     } catch (error) {
         console.error("Mark all notifications as read error:", error);
 
@@ -122,6 +149,11 @@ const markAllNotificationsAsRead = async (req, res) => {
         });
     }
 };
+
+
+// ============================================
+// EXPORT CONTROLLERS
+// ============================================
 
 module.exports = {
     getNotifications,

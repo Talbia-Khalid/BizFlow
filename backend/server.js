@@ -1,4 +1,5 @@
 
+
 require("dotenv").config();
 
 const express = require("express");
@@ -34,7 +35,6 @@ app.use("/api/v1/invoices", invoiceRoutes);
 app.use("/api/v1/super-admin", superAdminRoutes);
 app.use("/api/v1/business-dashboard", businessDashboardRoutes);
 app.use("/api/v1/notifications", notificationRoutes);
-
 
 // Welcome Route
 app.get("/", (req, res) => {

@@ -5,7 +5,10 @@ const Business = require("../models/Business");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 
-// BUSINESS OWNER DASHBOARD
+// ============================================
+// GET BUSINESS DASHBOARD
+// ============================================
+
 const getBusinessDashboard = async (req, res) => {
     try {
         const { businessId } = req.params;
@@ -42,7 +45,7 @@ const getBusinessDashboard = async (req, res) => {
             status: { $ne: "cancelled" }
         };
 
-        // 3. Calculate revenue
+        // 3. Calculate total revenue
         const revenueResult = await Order.aggregate([
             { $match: activeOrdersFilter },
             {
@@ -83,7 +86,7 @@ const getBusinessDashboard = async (req, res) => {
             }
         });
 
-        // 8. Calculate this month's revenue
+        // 8. Calculate current and previous month boundaries
         const now = new Date();
 
         const currentMonthStart = new Date(
@@ -98,6 +101,7 @@ const getBusinessDashboard = async (req, res) => {
             1
         );
 
+        // 9. Calculate current month revenue
         const monthlyRevenue = await Order.aggregate([
             {
                 $match: {
@@ -113,7 +117,8 @@ const getBusinessDashboard = async (req, res) => {
             }
         ]);
 
-        const previousMonthRevenue = await Order.aggregate([
+        // 10. Calculate previous month revenue
+        const previousMonthRevenueResult = await Order.aggregate([
             {
                 $match: {
                     ...activeOrdersFilter,
@@ -132,51 +137,55 @@ const getBusinessDashboard = async (req, res) => {
         ]);
 
         const currentRevenue = monthlyRevenue[0]?.revenue || 0;
-        const previousRevenue = previousMonthRevenue[0]?.revenue || 0;
+        const previousMonthRevenue =
+            previousMonthRevenueResult[0]?.revenue || 0;
 
+        // 11. Calculate revenue growth
         let revenueGrowth = null;
 
-        if (previousRevenue > 0) {
+        if (previousMonthRevenue > 0) {
             revenueGrowth = Number(
                 (
-                    ((currentRevenue - previousRevenue) /
-                        previousRevenue) *
+                    ((currentRevenue - previousMonthRevenue) /
+                        previousMonthRevenue) *
                     100
                 ).toFixed(1)
             );
-        } else if (currentRevenue > 0) {
-            revenueGrowth = null;
-        } else {
+        } else if (currentRevenue === 0) {
             revenueGrowth = 0;
         }
 
-        // 9. Fetch recent orders
+        // 12. Fetch recent orders
         const recentOrders = await Order.find(businessFilter)
             .sort({ createdAt: -1 })
             .limit(5)
             .select(
-                "orderNumber customerName totalAmount status createdAt"
+                "orderNumber customerName customerEmail totalAmount status createdAt"
             )
             .lean();
 
-        // 10. Send dashboard response
+        // 13. Prepare dashboard statistics
+        const stats = {
+            totalRevenue,
+            totalOrders,
+            totalCustomers,
+            totalProducts,
+            lowStockProducts,
+            currentMonthRevenue: currentRevenue,
+            previousMonthRevenue,
+            revenueGrowth
+        };
+
+        // 14. Send dashboard response
         return res.status(200).json({
             success: true,
             business: {
                 id: business._id,
                 name: business.name,
+                category: business.category,
                 status: business.status
             },
-            stats: {
-                totalRevenue,
-                totalOrders,
-                totalCustomers,
-                totalProducts,
-                lowStockProducts,
-                currentMonthRevenue: currentRevenue,
-                previousMonthRevenue,
-                revenueGrowth
-            },
+            stats,
             recentOrders
         });
 
@@ -190,4 +199,6 @@ const getBusinessDashboard = async (req, res) => {
     }
 };
 
-module.exports = { getBusinessDashboard };
+module.exports = {
+    getBusinessDashboard
+};

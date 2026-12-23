@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -14,10 +13,10 @@ const {
 // All notification routes require authentication
 router.use(protect);
 
-// Business Owner only
+// Only business owners can access these routes
 router.use(authorizeRoles("business_owner"));
 
-// Get notifications
+// Get all notifications
 router.get("/", getNotifications);
 
 // Mark all notifications as read

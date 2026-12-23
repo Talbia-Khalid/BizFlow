@@ -13,18 +13,17 @@ const notificationSchema = new mongoose.Schema(
         business: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Business",
-            required: true
+            default: null
         },
 
         order: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Order",
-            required: true
+            default: null
         },
 
         type: {
             type: String,
-            enum: ["new_order", "order_cancelled"],
             required: true
         },
 
