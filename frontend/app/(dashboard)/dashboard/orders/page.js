@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Package,
+  ArrowRight,
 } from "lucide-react";
 
 import { apiRequest } from "@/services/api";
@@ -41,6 +42,30 @@ const statusVariant = {
   cancelled: "danger",
 };
 
+// Defines the allowed next action for each order status.
+const statusActions = {
+  pending: {
+    nextStatus: "confirmed",
+    label: "Confirm Order",
+  },
+  confirmed: {
+    nextStatus: "processing",
+    label: "Start Processing",
+  },
+  processing: {
+    nextStatus: "ready",
+    label: "Mark Ready",
+  },
+  ready: {
+    nextStatus: "shipped",
+    label: "Mark Shipped",
+  },
+  shipped: {
+    nextStatus: "delivered",
+    label: "Mark Delivered",
+  },
+};
+
 export default function OrdersPage() {
   const searchParams = useSearchParams();
 
@@ -64,13 +89,13 @@ export default function OrdersPage() {
 
   const [loadingBusinesses, setLoadingBusinesses] = useState(true);
   const [loadingOrders, setLoadingOrders] = useState(false);
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
 
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
 
-
-  // Load approved businesses
+  // Load approved businesses.
   useEffect(() => {
     const loadBusinesses = async () => {
       try {
@@ -97,7 +122,7 @@ export default function OrdersPage() {
     loadBusinesses();
   }, []);
 
-  // Debounce search input
+  // Debounce search input.
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput.trim());
@@ -107,7 +132,7 @@ export default function OrdersPage() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Load orders whenever filters or page change
+  // Load orders whenever filters or page change.
   useEffect(() => {
     if (!businessId) return;
 
@@ -131,7 +156,14 @@ export default function OrdersPage() {
 
         if (isMounted) {
           setOrders(data.orders || []);
-          setPagination(data.pagination);
+          setPagination(
+            data.pagination || {
+              currentPage: 1,
+              totalPages: 1,
+              totalOrders: 0,
+              limit: 10,
+            }
+          );
         }
       } catch (err) {
         if (isMounted) {
@@ -152,8 +184,47 @@ export default function OrdersPage() {
     };
   }, [businessId, search, status, page, refreshKey]);
 
+  // Refresh orders.
   const handleRefresh = () => {
     setRefreshKey((current) => current + 1);
+  };
+
+  // Update an order's status.
+  const handleStatusUpdate = async (order) => {
+    const action = statusActions[order.status];
+
+    if (!action || updatingOrderId) return;
+
+    try {
+      setUpdatingOrderId(order._id);
+      setError("");
+
+      await apiRequest(`/orders/${order._id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: action.nextStatus,
+        }),
+      });
+
+      // Update the visible order immediately.
+      setOrders((currentOrders) =>
+        currentOrders.map((currentOrder) =>
+          currentOrder._id === order._id
+            ? {
+                ...currentOrder,
+                status: action.nextStatus,
+              }
+            : currentOrder
+        )
+      );
+
+      // Fetch the latest server data.
+      setRefreshKey((current) => current + 1);
+    } catch (err) {
+      setError(err.message || "Unable to update order status.");
+    } finally {
+      setUpdatingOrderId(null);
+    }
   };
 
   if (loadingBusinesses) {
@@ -179,7 +250,7 @@ export default function OrdersPage() {
     <div className="orders-page">
       <SectionHeader
         title="Orders"
-        description="View, search and monitor customer orders."
+        description="View, manage and update customer orders."
       />
 
       {businesses.length > 1 && (
@@ -281,51 +352,106 @@ export default function OrdersPage() {
                     <th>Payment</th>
                     <th>Status</th>
                     <th>Date</th>
+                    <th>Next Action</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {orders.map((order) => (
-                    <tr key={order._id}>
-                      <td>
-                        <strong>{order.orderNumber}</strong>
-                      </td>
+                  {orders.map((order) => {
+                    const action = statusActions[order.status];
+                    const isUpdating = updatingOrderId === order._id;
 
-                      <td>
-                        <strong>{order.customerName}</strong>
-                        <small>{order.customerEmail}</small>
-                      </td>
+                    return (
+                      <tr key={order._id}>
+                        <td>
+                          <strong>{order.orderNumber}</strong>
+                        </td>
 
-                      <td>
-                        {order.items.reduce(
-                          (total, item) => total + item.quantity,
-                          0
-                        )}
-                      </td>
+                        <td>
+                          <strong>{order.customerName}</strong>
+                          <small>{order.customerEmail}</small>
+                        </td>
 
-                      <td>
-                        <strong>
-                          {formatCurrency(order.totalAmount)}
-                        </strong>
-                      </td>
+                        <td>
+                          {order.items.reduce(
+                            (total, item) => total + item.quantity,
+                            0
+                          )}
+                        </td>
 
-                      <td>
-                        {order.paymentMethod === "cash_on_delivery"
-                          ? "Cash on delivery"
-                          : "Online"}
-                      </td>
+                        <td>
+                          <strong>
+                            {formatCurrency(order.totalAmount)}
+                          </strong>
+                        </td>
 
-                      <td>
-                        <Badge
-                          variant={statusVariant[order.status] || "warning"}
-                        >
-                          {order.status}
-                        </Badge>
-                      </td>
+                        <td>
+                          {order.paymentMethod === "cash_on_delivery"
+                            ? "Cash on delivery"
+                            : "Online"}
+                        </td>
 
-                      <td>{formatDate(order.createdAt)}</td>
-                    </tr>
-                  ))}
+                        <td>
+                          <Badge
+                            variant={
+                              statusVariant[order.status] || "warning"
+                            }
+                          >
+                            {order.status}
+                          </Badge>
+                        </td>
+
+                        <td>{formatDate(order.createdAt)}</td>
+
+                        <td>
+                          {action ? (
+                            <button
+  type="button"
+  onClick={() => handleStatusUpdate(order)}
+  disabled={Boolean(updatingOrderId)}
+  style={{
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+    padding: "10px 14px",
+    border: "none",
+    borderRadius: "10px",
+    background: updatingOrderId === order._id
+      ? "#d99a8f"
+      : "linear-gradient(135deg, #F16B55, #E96A52)",
+    color: "#ffffff",
+    fontSize: "12px",
+    fontWeight: 700,
+    whiteSpace: "nowrap",
+    cursor: updatingOrderId ? "not-allowed" : "pointer",
+    boxShadow: "0 4px 12px rgba(241, 107, 85, 0.22)",
+    opacity: updatingOrderId && !isUpdating ? 0.6 : 1,
+  }}
+>
+  {isUpdating ? (
+    <>
+      <RefreshCw size={14} />
+      Updating...
+    </>
+  ) : (
+    <>
+      {action.label}
+      <ArrowRight size={14} />
+    </>
+  )}
+</button>
+                          ) : (
+                            <span className="orders-no-action">
+                              {order.status === "delivered"
+                                ? "Completed"
+                                : "No action"}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
