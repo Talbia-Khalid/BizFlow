@@ -1,0 +1,61 @@
+
+/* =========================================
+   ORDER STATUS ACTION BUTTONS
+========================================= */
+
+.orders-status-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid rgba(241, 107, 85, 0.25);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f16b55, #e96a52);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(241, 107, 85, 0.16);
+  transition: all 0.2s ease;
+}
+
+.orders-status-action:hover:not(:disabled) {
+  background: linear-gradient(135deg, #e65d48, #d95440);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(241, 107, 85, 0.25);
+}
+
+.orders-status-action:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.orders-status-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.orders-no-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(49, 155, 120, 0.10);
+  color: #319b78;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.orders-status-action .animate-spin {
+  animation: orders-spin 1s linear infinite;
+}
+
+@keyframes orders-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

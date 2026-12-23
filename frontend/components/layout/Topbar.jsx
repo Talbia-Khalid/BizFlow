@@ -46,20 +46,24 @@ export default function Topbar({ onMenuClick }) {
   };
 
   // Fetch real notifications from backend
-  const fetchNotifications = useCallback(async () => {
-    try {
-      setNotificationError("");
+ const fetchNotifications = useCallback(async () => {
+  try {
+    setNotificationsLoading(true);
+    setNotificationError("");
 
-      const data = await apiRequest("/notifications?limit=10");
+    const data = await apiRequest("/notifications?limit=10");
 
-      setNotifications(data.notifications || []);
-      setUnreadCount(data.unreadCount || 0);
+    setNotifications(data.notifications || []);
+    setUnreadCount(data.unreadCount || 0);
 
-    } catch (error) {
-      console.error("Failed to fetch notifications:", error);
-      setNotificationError("Unable to load notifications.");
-    }
-  }, []);
+  } catch (error) {
+    console.error("Failed to fetch notifications:", error);
+    setNotificationError("Unable to load notifications.");
+
+  } finally {
+    setNotificationsLoading(false);
+  }
+}, []);
 
   // Load notifications and refresh every 30 seconds
  
